@@ -1,4 +1,5 @@
 
+import hmac
 import streamlit as st
 import plotly.express as px
 
@@ -140,6 +141,36 @@ div[data-testid="stDataFrame"] {
 """, unsafe_allow_html=True)
 
 # ==========================================
+# ADMIN AUTHENTICATION
+# ==========================================
+
+if "admin_authenticated" not in st.session_state:
+    st.session_state.admin_authenticated = False
+
+
+def authenticate_admin():
+    password = st.session_state.pop("admin_password_input", "")
+    try:
+        expected = st.secrets["ADMIN_PASSWORD"]
+    except (KeyError, FileNotFoundError):
+        st.session_state.admin_login_error = "Admin access is not configured."
+        return
+
+    if isinstance(expected, str) and expected and hmac.compare_digest(
+        password.encode("utf-8"), expected.encode("utf-8")
+    ):
+        st.session_state.admin_authenticated = True
+        st.session_state.admin_login_error = ""
+    else:
+        st.session_state.admin_login_error = "Incorrect admin password."
+
+
+def logout_admin():
+    st.session_state.admin_authenticated = False
+    st.session_state.admin_login_error = ""
+
+
+# ==========================================
 # SIDEBAR
 # ==========================================
 
@@ -174,6 +205,21 @@ with st.sidebar:
 
     st.divider()
 
+    st.caption("ACCESS CONTROL")
+
+    if st.session_state.admin_authenticated:
+        st.success("Admin mode")
+        st.button("Logout", on_click=logout_admin)
+    else:
+        st.info("Guest mode — read only")
+        with st.form("admin_login_form"):
+            st.text_input("Admin password", type="password", key="admin_password_input")
+            st.form_submit_button("Admin Login", on_click=authenticate_admin)
+        if st.session_state.get("admin_login_error"):
+            st.error(st.session_state.admin_login_error)
+
+    st.divider()
+
     st.caption("TECHNOLOGY STACK")
 
     st.markdown("🧠 Hindsight Cloud")
@@ -197,6 +243,12 @@ st.markdown("""
     Prevent recurrence.</p>
 </div>
 """, unsafe_allow_html=True)
+
+
+# Enforce access before any protected page code runs.
+if page != "Dashboard" and not st.session_state.admin_authenticated:
+    st.warning("This feature requires admin access. Log in using the sidebar.")
+    st.stop()
 
 
 # ==========================================
@@ -647,7 +699,7 @@ elif page == "AI Investigator":
 
 elif page == "Risk Analysis":
 
-    st.header("🛡️ Pull Request Risk Analysis")
+    st.header("🛡️ Deployment Risk Analysis")
 
     st.caption(
         "Identify potential deployment risks "
