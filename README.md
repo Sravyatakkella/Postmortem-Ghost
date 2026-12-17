@@ -48,7 +48,7 @@ incident records into reusable engineering intelligence.
 - Identify previously failed troubleshooting attempts
 - Recommend historically successful resolutions
 
-### Pull Request Risk Analysis
+### Deployment Risk Analysis
 - Analyze proposed code and configuration changes
 - Identify potential deployment risks
 - Correlate proposed changes with historical failures
@@ -67,7 +67,7 @@ flowchart TD
     A[Software Engineer] --> B[Streamlit Interface]
     B --> C[Application Logic]
     C --> D[Hindsight Memory Engine]
-    C --> E[SQLite Database]
+    C --> E[Supabase PostgreSQL Database]
     D --> F[Historical Memory Retrieval]
     D --> G[AI Reasoning]
     F --> H[Incident Analysis]
@@ -89,7 +89,7 @@ flowchart TD
 | Python | Application development |
 | Streamlit | User interface |
 | Hindsight | Persistent AI memory and reasoning |
-| SQLite | Local structured data storage |
+| Supabase PostgreSQL | Persistent cloud-based structured data storage |
 | Pandas | Data processing and analytics |
 | Plotly | Interactive data visualization |
 | python-dotenv | Environment configuration |
@@ -105,13 +105,15 @@ Postmortem-Ghost/
 ├── database.py
 ├── hindsight_service.py
 ├── test_hindsight.py
+├── test_supabase.py
 ├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
 
-The local database and environment credentials are excluded
-from version control.
+Structured incident and feedback records are stored in Supabase
+PostgreSQL. Environment credentials and local backup database
+files are excluded from version control.
 
 ## Installation and Setup
 
@@ -145,12 +147,19 @@ python -m pip install -r requirements.txt
 
 Create a `.env` file in the project root.
 
-Configure the Hindsight credentials and memory bank settings
-required by `hindsight_service.py`.
+Configure Hindsight and Supabase credentials in the `.env` file.
+
+```env
+HINDSIGHT_BASE_URL=your_hindsight_url
+HINDSIGHT_API_KEY=your_hindsight_api_key
+SUPABASE_URL=your_supabase_url
+SUPABASE_KEY=your_supabase_key
+```
 
 Never commit API keys or other credentials to GitHub.
 
-### 5. Initialize the database
+
+### 5. Verify cloud database connectivity
 
 ```bash
 python database.py
@@ -170,7 +179,7 @@ http://localhost:8501
 
 1. Engineers submit historical incident details.
 2. Incident knowledge is stored in Hindsight.
-3. Structured records are stored in SQLite.
+3. Structured records are stored in Supabase PostgreSQL.
 4. Engineers describe a new technical issue.
 5. Relevant historical memories are retrieved.
 6. AI generates an incident investigation report.
@@ -199,9 +208,9 @@ http://localhost:8501
 ## Current Limitations
 
 - AI-generated recommendations require human verification.
-- SQLite storage is local to the application environment.
+- Cloud database and AI memory operations require internet connectivity.
 - Production authentication is not implemented.
-- Hindsight and SQLite writes are not transactionally synchronized.
+- Hindsight and Supabase PostgreSQL writes are not transactionally synchronized.
 - Real-world prediction accuracy has not been established.
 - Current demonstration incidents are simulated.
 
@@ -214,7 +223,7 @@ http://localhost:8501
 - Role-based access control
 - Multi-organization support
 - Automated incident similarity scoring
-- Persistent cloud database integration
+- Automated database backup and recovery
 - CI/CD pipeline risk assessment
 - Automated postmortem report generation
 
@@ -233,6 +242,7 @@ have been implemented.
 - Plotly
 - Pandas
 - Python
+- Supabase
 
 ---
 

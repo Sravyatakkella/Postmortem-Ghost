@@ -177,7 +177,7 @@ with st.sidebar:
     st.caption("TECHNOLOGY STACK")
 
     st.markdown("🧠 Hindsight Cloud")
-    st.markdown("🗄️ SQLite Database")
+    st.markdown("🗄️ Supabase PostgreSQL")
     st.markdown("⚡ Streamlit")
 
     st.divider()
@@ -394,7 +394,7 @@ if page == "Dashboard":
     else:
 
         st.info(
-            "No local incidents recorded yet. "
+            "No incidents recorded in Supabase yet. "
             "Submit an incident to populate the dashboard."
         )
 
@@ -530,7 +530,7 @@ elif page == "Submit Incident":
 
                     st.success(
                         "Incident successfully stored "
-                        "in Hindsight and SQLite!"
+                        "in Hindsight and Supabase!"
                     )
 
                 except Exception as e:
@@ -539,7 +539,7 @@ elif page == "Submit Incident":
 
                         st.error(
                             "Hindsight storage succeeded, "
-                            "but SQLite storage failed. "
+                            "but Supabase storage failed. "
                             "Do not resubmit blindly."
                         )
 
@@ -795,7 +795,7 @@ elif page == "Feedback":
 
                     st.success(
                         "Feedback successfully stored "
-                        "in Hindsight and SQLite!"
+                        "in Hindsight and Supabase!"
                     )
 
                 except Exception as e:
@@ -804,7 +804,7 @@ elif page == "Feedback":
 
                         st.error(
                             "Hindsight storage succeeded, "
-                            "but SQLite storage failed. "
+                            "but Supabase storage failed. "
                             "Do not resubmit blindly."
                         )
 
@@ -823,5 +823,5 @@ st.divider()
 
 st.caption(
     "Postmortem Ghost v1.0 | "
-    "Powered by Hindsight, SQLite and Streamlit"
+    "Powered by Hindsight, Supabase and Streamlit"
 )

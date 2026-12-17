@@ -2,5 +2,6 @@ venv/
 .env
 __pycache__/
 *.pyc
-postmortem.db
+*.db
+database_backup.py
 .streamlit/secrets.toml

@@ -1,43 +1,38 @@
 
-import sqlite3
+import os
 import pandas as pd
-from pathlib import Path
+from dotenv import load_dotenv
+from supabase import create_client
 
-DB_PATH = Path(__file__).resolve().parent / "postmortem.db"
+load_dotenv()
+
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+
+if not SUPABASE_URL or not SUPABASE_KEY:
+    raise ValueError("Supabase credentials are missing.")
+
+supabase = create_client(
+    SUPABASE_URL,
+    SUPABASE_KEY
+)
+
+INCIDENT_COLUMNS = [
+    "id", "title", "service", "severity",
+    "description", "root_cause", "failed_fixes",
+    "resolution", "created_at"
+]
+
+FEEDBACK_COLUMNS = [
+    "id", "service", "recommendation",
+    "rating", "outcome", "comments", "created_at"
+]
 
 
 # 1. Initialize database
 def init_db():
-
-    with sqlite3.connect(DB_PATH) as conn:
-
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS incidents (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title TEXT NOT NULL,
-                service TEXT NOT NULL,
-                severity TEXT NOT NULL,
-                description TEXT,
-                root_cause TEXT,
-                failed_fixes TEXT,
-                resolution TEXT,
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-            )
-        """)
-
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS feedback (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                service TEXT,
-                recommendation TEXT,
-                rating TEXT,
-                outcome TEXT,
-                comments TEXT,
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-            )
-        """)
-
-        conn.commit()
+    # Tables are already created in Supabase.
+    pass
 
 
 # 2. Save incident
@@ -45,66 +40,91 @@ def save_incident(title, service, severity,
                   description, root_cause,
                   failed_fixes, resolution):
 
-    with sqlite3.connect(DB_PATH) as conn:
+    data = {
+        "title": title,
+        "service": service,
+        "severity": severity,
+        "description": description,
+        "root_cause": root_cause,
+        "failed_fixes": failed_fixes,
+        "resolution": resolution
+    }
 
-        conn.execute("""
-            INSERT INTO incidents (
-                title, service, severity,
-                description, root_cause,
-                failed_fixes, resolution
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, (
-            title, service, severity,
-            description, root_cause,
-            failed_fixes, resolution
-        ))
+    supabase.table("incidents").insert(data).execute()
 
-        conn.commit()
+
+# Helper: Retrieve records with pagination
+def fetch_records(table_name):
+
+    records = []
+    page_size = 500
+    start = 0
+
+    while True:
+
+        response = (
+            supabase.table(table_name)
+            .select("*")
+            .order("id", desc=True)
+            .range(start, start + page_size - 1)
+            .execute()
+        )
+
+        batch = response.data or []
+        records.extend(batch)
+
+        if len(batch) < page_size:
+            break
+
+        start += page_size
+
+    return records
 
 
 # 3. Retrieve all incidents
 def get_incidents():
 
-    with sqlite3.connect(DB_PATH) as conn:
+    records = fetch_records("incidents")
 
-        return pd.read_sql_query(
-            "SELECT * FROM incidents ORDER BY id DESC",
-            conn
-        )
+    return pd.DataFrame(
+        records,
+        columns=INCIDENT_COLUMNS
+    )
 
 
 # 4. Save feedback
 def save_feedback(service, recommendation,
                   rating, outcome, comments):
 
-    with sqlite3.connect(DB_PATH) as conn:
+    data = {
+        "service": service,
+        "recommendation": recommendation,
+        "rating": rating,
+        "outcome": outcome,
+        "comments": comments
+    }
 
-        conn.execute("""
-            INSERT INTO feedback (
-                service, recommendation,
-                rating, outcome, comments
-            )
-            VALUES (?, ?, ?, ?, ?)
-        """, (
-            service, recommendation,
-            rating, outcome, comments
-        ))
-
-        conn.commit()
+    supabase.table("feedback").insert(data).execute()
 
 
 # 5. Retrieve all feedback
 def get_feedback():
 
-    with sqlite3.connect(DB_PATH) as conn:
+    records = fetch_records("feedback")
 
-        return pd.read_sql_query(
-            "SELECT * FROM feedback ORDER BY id DESC",
-            conn
-        )
+    return pd.DataFrame(
+        records,
+        columns=FEEDBACK_COLUMNS
+    )
 
 
 if __name__ == "__main__":
+
     init_db()
-    print("Database initialized successfully!")
+
+    incidents = get_incidents()
+    feedback = get_feedback()
+
+    print("Supabase database connected successfully!")
+    print("Total incidents:", len(incidents))
+    print("Total feedback:", len(feedback))
