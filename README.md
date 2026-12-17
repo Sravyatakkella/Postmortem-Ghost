@@ -60,6 +60,14 @@ incident records into reusable engineering intelligence.
 - Preserve feedback for future AI investigations
 - Monitor recommendation usefulness
 
+### Access Control
+- Password-protected admin access
+- Read-only guest mode
+- Restricted incident and feedback submission
+- Session-based authentication
+- Secure environment-based password configuration
+- Admin logout functionality
+
 ## System Architecture
 
 ```mermaid
@@ -154,6 +162,7 @@ HINDSIGHT_BASE_URL=your_hindsight_url
 HINDSIGHT_API_KEY=your_hindsight_api_key
 SUPABASE_URL=your_supabase_url
 SUPABASE_KEY=your_supabase_key
+ADMIN_PASSWORD=your_admin_password
 ```
 
 Never commit API keys or other credentials to GitHub.
@@ -209,7 +218,9 @@ http://localhost:8501
 
 - AI-generated recommendations require human verification.
 - Cloud database and AI memory operations require internet connectivity.
-- Production authentication is not implemented.
+- Basic password-based admin authentication is implemented.
+- Individual user accounts and advanced role-based access
+  control are not yet supported.
 - Hindsight and Supabase PostgreSQL writes are not transactionally synchronized.
 - Real-world prediction accuracy has not been established.
 - Current demonstration incidents are simulated.
@@ -234,6 +245,13 @@ Functional engineering intelligence prototype.
 Core incident storage, historical memory retrieval, AI investigation,
 risk assessment, feedback collection, and dashboard analytics
 have been implemented.
+
+## Live Demo
+
+[Launch Postmortem Ghost](https://postmortem-ghost-nr7xvntcgwz6ylnwtyhtjj.streamlit.app/)
+
+Guest users can explore the dashboard in read-only mode.
+Administrative operations require authentication.
 
 ## Acknowledgements
 
